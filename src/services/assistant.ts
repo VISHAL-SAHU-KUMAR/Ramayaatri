@@ -1,5 +1,5 @@
+
 import type { ChatMessage, Language } from "../types";
-import { generateLocalReply, isLocalModelReady } from "./localModels";
 
 interface AssistantContext {
   messages: ChatMessage[];
@@ -93,16 +93,6 @@ export async function getAssistantReply(
     requestLocation: true,
   };
   if (intent === "currency") return { text: currencyReply(text, context.language), demo: true, source: "offline-guide" };
-
-  if (await isLocalModelReady("qwen")) {
-    const reply = await generateLocalReply(text, context.messages.map(({ role, text: messageText }) => ({ role, text: messageText })), {
-      language: context.language,
-      destination: context.destination,
-      remainingBudget: currentBudget,
-    });
-    if (!reply.trim()) throw new Error("The on-device model returned an empty answer. Try a shorter question.");
-    return { text: reply.trim(), demo: false, source: "local-model" };
-  }
 
   if (intent !== "general") return { text: replies[intent], demo: true, source: "offline-guide" };
 

@@ -1,10 +1,9 @@
 import type {
   AutomaticSpeechRecognitionPipeline,
   ProgressInfo,
-  TextGenerationPipeline,
 } from "@huggingface/transformers";
 
-export type LocalModelId = "whisper" | "qwen";
+export type LocalModelId = "whisper";
 export type ModelProgress = (progress: number, detail: string) => void;
 
 export interface LocalModelInfo {
@@ -27,18 +26,9 @@ export const localModelCatalog: LocalModelInfo[] = [
     dtype: "q4",
     task: "automatic-speech-recognition",
   },
-  {
-    id: "qwen",
-    repo: "onnx-community/Qwen2.5-0.5B-Instruct",
-    title: "Qwen2.5 0.5B Instruct",
-    purpose: "Local Hindi, English and Hinglish travel conversation.",
-    size: "About 480 MB",
-    dtype: "q4f16",
-    task: "text-generation",
-  },
 ];
 
-type RuntimePipeline = TextGenerationPipeline | AutomaticSpeechRecognitionPipeline;
+type RuntimePipeline = AutomaticSpeechRecognitionPipeline;
 
 interface LoadedPipeline {
   id: LocalModelId;
@@ -101,7 +91,6 @@ async function hasCachedWeights(info: LocalModelInfo): Promise<boolean> {
   const cache = await caches.open(modelCacheName);
   const keys = await cache.keys();
   const cachedUrls = keys.map((request) => request.url).filter((url) => url.includes(info.repo));
-  if (info.id === "qwen") return cachedUrls.some((url) => url.includes("model_q4f16.onnx"));
   return cachedUrls.some((url) => url.includes("encoder_model_q4.onnx"))
     && cachedUrls.some((url) => url.includes("decoder_model_merged_q4.onnx"));
 }
@@ -133,10 +122,7 @@ async function createPipeline(
     progress_callback: (event: ProgressInfo) => handleProgress(progress, event),
   });
   const attempt = async (device: "wasm" | "webgpu") => {
-    if (id === "whisper") {
-      return transformers.pipeline("automatic-speech-recognition", info.repo, options(device));
-    }
-    return transformers.pipeline("text-generation", info.repo, options(device));
+    return transformers.pipeline("automatic-speech-recognition", info.repo, options(device));
   };
   if (await supportsWebGpu()) {
     try {
@@ -148,26 +134,7 @@ async function createPipeline(
   return attempt("wasm");
 }
 
-function probePrompt(): string {
-  return "Reply with the single word READY.";
-}
-
-async function testPipeline(id: LocalModelId, instance: RuntimePipeline): Promise<void> {
-  if (id === "qwen") {
-    const generator = instance as TextGenerationPipeline;
-    const result = await generator(
-      [{ role: "user", content: probePrompt() }],
-      { max_new_tokens: 8, do_sample: false },
-    );
-    const generated = result[0]?.generated_text;
-    const content = generated?.[generated.length - 1]?.content;
-    const output = typeof content === "string"
-      ? content
-      : content?.map((part) => part.type === "text" ? part.text : "").join("") ?? "";
-    if (!output.trim()) throw new Error("The language model loaded but its offline inference check returned no output.");
-    return;
-  }
-
+async function testPipeline(_id: LocalModelId, instance: RuntimePipeline): Promise<void> {
   const transcriber = instance as AutomaticSpeechRecognitionPipeline;
   await transcriber(new Float32Array(16000), { language: "hindi", task: "transcribe" });
 }
@@ -290,36 +257,6 @@ export async function deleteLocalModel(id: LocalModelId): Promise<void> {
     const receipts = readReceipts();
     delete receipts[id];
     writeReceipts(receipts);
-  });
-}
-
-export async function generateLocalReply(
-  userText: string,
-  history: Array<{ role: "user" | "assistant"; text: string }>,
-  context: { language: string; destination: string; remainingBudget: number },
-): Promise<string> {
-  return runSequentially(async () => {
-    await loadLocalModelInternal("qwen", () => undefined);
-    const generator = loaded?.pipeline as TextGenerationPipeline | undefined;
-    if (!generator) throw new Error("The local language model could not be loaded.");
-    const recent = history.slice(-6).map((message) => ({ role: message.role, content: message.text }));
-    const language = context.language === "en-IN" ? "English" : context.language === "hi" ? "natural Hindi-English Hinglish" : "Hindi";
-    const messages = [
-      {
-        role: "system" as const,
-        content: `You are Ramayaatri, a concise, friendly India travel companion. Reply in ${language}. The trip destination is ${context.destination} and the remaining user-entered budget is ₹${context.remainingBudget}. Keep answers short and practical. Never claim live maps, current prices, business availability, opening hours, or verified services. Mark any fare or price as an estimate and ask one short question when critical details are missing. Do not give medical diagnoses.`,
-      },
-      ...recent,
-      { role: "user" as const, content: userText },
-    ];
-    const result = await generator(messages, { max_new_tokens: 112, do_sample: false });
-    const answer = result[0]?.generated_text;
-    const content = answer?.[answer.length - 1]?.content;
-    const reply = typeof content === "string"
-      ? content.trim()
-      : content?.map((part) => part.type === "text" ? part.text : "").join("").trim() ?? "";
-    scheduleIdleUnload();
-    return reply;
   });
 }
 

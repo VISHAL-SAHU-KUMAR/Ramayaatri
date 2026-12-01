@@ -81,7 +81,7 @@ export default function LandingPage({ onStart, onSignIn }: LandingPageProps) {
       <section id="how-it-works" className="how-section shell">
         <div className="how-visual"><div className="how-orbit orbit-a" /><div className="how-orbit orbit-b" /><div className="how-mic"><Mic2 size={27} /></div><div className="how-caption">Just say it naturally.</div><span className="how-star star-one">✳</span><span className="how-star star-two">✳</span></div>
         <div className="how-copy"><div className="eyebrow">PRIVATE, ON-DEVICE AI</div><h2>Ask like you’d ask<br />a <em>local friend.</em></h2><p>Try the sample guide right away, or download the speech and AI models for private, on-device conversations. No cloud AI service.</p>
-          <ol className="steps"><li><span>01</span><div><b>Choose how to ask</b><small>Type now, or download Whisper for local speech.</small></div></li><li><span>02</span><div><b>Get a useful answer</b><small>Download Qwen for offline AI; examples are labelled.</small></div></li><li><span>03</span><div><b>Keep the conversation going</b><small>Trip context is saved on your device.</small></div></li></ol>
+          <ol className="steps"><li><span>01</span><div><b>Choose how to ask</b><small>Type now, or download Whisper for local speech.</small></div></li><li><span>02</span><div><b>Get a useful answer</b><small>Use offline travel guides; estimates are labelled.</small></div></li><li><span>03</span><div><b>Keep the conversation going</b><small>Trip context is saved on your device.</small></div></li></ol>
           <button className="button button-orange" onClick={onStart}>Meet your companion <ArrowRight size={17} /></button>
         </div>
       </section>

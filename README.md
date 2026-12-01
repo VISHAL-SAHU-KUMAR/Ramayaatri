@@ -2,13 +2,14 @@
 
 **Your Helpful Companion, Anywhere.**
 
-Ramayaatri is a privacy-first, offline-capable travel companion prototype for exploring India. After a user explicitly downloads compatible models, Whisper Tiny transcribes microphone audio locally and Qwen2.5 generates short contextual replies on-device. No audio or conversation is sent to a cloud AI service. A Jaipur sample travel guide remains available without model files, a paid API key or an account.
+Ramayaatri is a privacy-first, offline-capable travel companion prototype for exploring India. After an explicit download, Whisper Tiny transcribes microphone audio locally. The lightweight build uses clearly labelled offline travel guidance for replies; no audio or conversation is sent to a cloud AI service. A Jaipur sample travel guide remains available without model files, a paid API key or an account.
 
 ## What works
 
 - Responsive landing page and travel assistant dashboard.
 - Local microphone recording and Whisper Tiny transcription; no Web Speech/cloud-recognition fallback.
-- On-device Qwen2.5 conversational inference through Transformers.js and ONNX Runtime Web, using WebGPU when available and WASM otherwise.
+- No cloud generative model is connected. ReasonLite is disclosed as unavailable until a browser-ready ONNX/Transformers.js or compatible GGUF runtime is integrated.
+- Browser-compatible ReasonLite integration is architecture-ready only; no ONNX/Transformers.js ReasonLite artifact is published, so it is shown as unavailable rather than run remotely or falsely claimed offline.
 - Spoken assistant replies through locally installed browser speech voices, with per-message playback controls; playback is disabled if no local voice is available.
 - Hindi, English and Hinglish language choices for local inference.
 - Jaipur trip preferences, conversation history and expenses stored in localStorage.
@@ -30,7 +31,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite and choose **Try the demo**. The preconfigured Jaipur trip works without registration or credentials. Typed demo chat works immediately. For fully local model inference, open **AI models & offline setup**, connect to the internet once, and download and test Qwen. To transcribe speech locally, download and test Whisper too. Model files are large; do not download on a metered connection without checking the displayed estimate. Grant microphone permission when prompted. Recordings are processed in the browser and are not uploaded.
+Open the local URL printed by Vite and choose **Try the demo**. The preconfigured Jaipur trip works without registration or credentials. Typed demo chat works immediately. For local transcription, open **AI models & offline setup**, connect to the internet once, and download and test Whisper. Model files are large; do not download on a metered connection without checking the displayed estimate. Grant microphone permission when prompted. Recordings are processed in the browser and are not uploaded.
 
 ## Optional local demo account
 
@@ -48,7 +49,7 @@ Files beginning with a dot are conventionally hidden in many operating systems a
 
 1. Open the landing page and select **Start your journey** for guest access.
 2. Select **Mujhe Hawa Mahal jaana hai. Kaise jaun?** to try labelled offline sample guidance without downloading models.
-3. For on-device AI, open **AI models & offline setup**, download and test Qwen, then retry a question.
+3. For on-device voice transcription, open **AI models & offline setup**, download and test Whisper, then retry a voice question.
 4. To use offline voice, download and test Whisper, allow microphone access and record a Hindi/Hinglish question. Audio is transcribed on-device.
 5. Listen to the spoken answer, then ask **Maine aaj 250 rupaye transport par kharch kiye** and see the budget update.
 6. Ask **Mera travel budget kitna bacha hai?** and refresh to check locally saved history.
@@ -58,10 +59,10 @@ Files beginning with a dot are conventionally hidden in many operating systems a
 The app uses Transformers.js and its browser Cache API cache. The application shell uses a separate service-worker cache; model assets are not precached or downloaded automatically. The cache and installed/tested receipt are checked before the UI says a model is available for offline use.
 
 - **Whisper Tiny multilingual:** ONNX Q4 variant from `onnx-community/whisper-tiny`; approximately 120 MB of model files. Records up to 30 seconds locally, then transcribes Hindi/English/mixed speech on-device.
-- **Qwen2.5 0.5B Instruct:** ONNX Q4F16 from `onnx-community/Qwen2.5-0.5B-Instruct`; approximately 480 MB. Generates concise contextual responses locally. The model weights are quantized but runtime memory needs are higher than the download size.
+- **ReasonLite 0.6B:** public Safetensors and GGUF releases exist, but no browser-ready ONNX/Transformers.js package is published. Until a compatible conversion/runtime is verified, the app does not download or claim this model.
 - **IndicTrans2 Distilled 200M:** listed but intentionally unavailable in this browser runtime. The referenced Hugging Face model has gated access and is not published as browser-ready ONNX weights. Translation requests use labelled local phrasebook examples rather than claiming neural translation.
 
-The lightweight demo never downloads models. The manager downloads only after **Download and test** is selected. These public model files need no Hugging Face token; do not paste a token into frontend code, browser storage, or Vercel environment variables. Files are fetched from Hugging Face solely for local model installation; inference is performed on the device. A successful local smoke test is required before an installed receipt is saved. WebGPU is attempted when the browser exposes an adapter; WASM is the fallback. Low-memory devices may be slow or unable to load Qwen. Keep the connection available until downloads and local tests finish. The runtime cannot guarantee a full offline interaction until both the PWA app shell and relevant models have been cached and tested once.
+The lightweight demo never downloads models. The manager downloads only after **Download and test** is selected. Public Whisper files need no Hugging Face token; do not paste a token into frontend code, browser storage, or Vercel environment variables. Files are fetched from Hugging Face solely for local model installation; inference is performed on the device. A successful local smoke test is required before an installed receipt is saved. WebGPU is attempted when the browser exposes an adapter; WASM is the fallback. Low-memory devices may be slow or unable to load local speech. Keep the connection available until downloads and local tests finish. The runtime cannot guarantee a full offline interaction until both the PWA app shell and relevant model have been cached and tested once.
 
 The app does not call Gemini, OpenAI, or any cloud AI API. `.env.example` contains no credentials because none are needed. Dot-prefixed environment files are conventionally hidden by some file browsers; `.env.example` is the documented, key-free template. There is no `VITE_AI_ENDPOINT`.
 
@@ -86,13 +87,13 @@ The local demo account is only browser storage, not real hosted authentication. 
 
 ## Privacy and limitations
 
-Preferences, conversations and expenses stay in browser storage (IndexedDB with localStorage fallback); model files use a separate Cache Storage entry. Clearing site data removes them. The optional local demo account is not production authentication. Geolocation is requested only after asking about nearby places; this prototype does not transmit or retain coordinates and does not provide live attraction listings. Travel fares, food ideas and other demo examples are not verified real-time information. Browser audio decoding, WebGPU and storage quotas vary by device. Offline voice requires the Whisper model; local generative answers require Qwen. Speech playback uses only a locally installed browser voice; if none is available, the app does not fall back to a network voice. If the AI models are absent, the UI says so and uses labelled sample travel guidance instead.
+Preferences, conversations and expenses stay in browser storage (IndexedDB with localStorage fallback); model files use a separate Cache Storage entry. Clearing site data removes them. The optional local demo account is not production authentication. Geolocation is requested only after asking about nearby places; this prototype does not transmit or retain coordinates and does not provide live attraction listings. Travel fares, food ideas and other demo examples are not verified real-time information. Browser audio decoding, WebGPU and storage quotas vary by device. Offline voice requires the Whisper model. Speech playback uses only a locally installed browser voice; if none is available, the app does not fall back to a network voice. If Whisper is absent, the UI says so and uses labelled sample travel guidance instead.
 
 ## Impact and product vision
 
 Ramayaatri is designed around a simple belief: every traveller should have a helpful companion, wherever the journey takes them. Across India, visitors can face unfamiliar transport systems, different languages, uncertain prices and limited local knowledge. These small uncertainties may arise at a station, in a market, outside a heritage site or while finding a meal. They affect domestic and international tourists, solo travellers, families, students and older visitors, and can turn everyday decisions into stressful interruptions.
 
-The product brings practical travel help into a natural voice conversation. Instead of switching between separate tools, a traveller can ask for a lower-cost way to reach a landmark, help understanding a shopkeeper, a polite bargaining phrase, an affordable local dish or a remaining-budget summary. Hindi, English and Hinglish are available in this prototype. Whisper and Qwen run locally after explicit downloads; browser speech recognition is not used. A typed composer keeps the experience usable when speech is unavailable. Follow-up questions share the trip conversation, while locally saved preferences, messages and expenses make the Jaipur demo feel continuous.
+The product brings practical travel help into a natural voice conversation. Instead of switching between separate tools, a traveller can ask for a lower-cost way to reach a landmark, help understanding a shopkeeper, a polite bargaining phrase, an affordable local dish or a remaining-budget summary. Hindi, English and Hinglish are available in this prototype. Whisper runs locally after an explicit download; browser cloud recognition is not used. A typed composer keeps the experience usable when speech is unavailable. Follow-up questions share the trip conversation, while locally saved preferences, messages and expenses make the Jaipur demo feel continuous.
 
 The initial product deliberately favours trust over breadth.
 

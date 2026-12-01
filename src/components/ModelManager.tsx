@@ -12,7 +12,7 @@ interface ModelManagerProps {
 type InstalledState = Record<LocalModelId, boolean>;
 
 export default function ModelManager({ onClose }: ModelManagerProps) {
-  const [installed, setInstalled] = useState<InstalledState>({ whisper: false, qwen: false });
+  const [installed, setInstalled] = useState<InstalledState>({ whisper: false });
   const [loadedId, setLoadedId] = useState<LocalModelId | null>(() => getLoadedModelId());
   const [busyId, setBusyId] = useState<LocalModelId | null>(null);
   const [downloadActive, setDownloadActive] = useState(false);
@@ -26,11 +26,11 @@ export default function ModelManager({ onClose }: ModelManagerProps) {
 
   async function refreshInstalled() {
     try {
-      const [whisper, qwen] = await Promise.all([isLocalModelReady("whisper"), isLocalModelReady("qwen")]);
-      setInstalled({ whisper, qwen });
+      const whisper = await isLocalModelReady("whisper");
+      setInstalled({ whisper });
       setLoadedId(getLoadedModelId());
     } catch (reason) {
-      setInstalled({ whisper: false, qwen: false });
+      setInstalled({ whisper: false });
       setError(reason instanceof Error ? reason.message : "Local model storage could not be checked.");
     }
   }
@@ -128,7 +128,7 @@ export default function ModelManager({ onClose }: ModelManagerProps) {
         <p className="model-manager-intro">Lightweight demo mode works without downloading anything. Public models need no Hugging Face token: install only what you choose. Model files stay in this browser’s separate cache; internet is needed for the initial download, and conversations are never sent to an AI service.</p>
         <div className={`model-connectivity ${online ? "" : "model-offline"}`}><span />{online ? "Online · model downloads available" : "Offline · only already-downloaded and tested models can run"}<span className="model-storage"><Database size={13} />{usedSpace}</span></div>
         {!online && <div className="model-offline-warning"><Unplug size={16} /><span>No model files are downloaded automatically. Connect once to download and test a model before using it offline.</span></div>}
-        {deviceMemory !== undefined && deviceMemory < 4 && <div className="model-offline-warning"><AlertTriangle size={16} /><span>This browser reports under 4 GB device memory. Qwen may be slow or fail to load; the download size is not the memory required for inference.</span></div>}
+        {deviceMemory !== undefined && deviceMemory < 4 && <div className="model-offline-warning"><AlertTriangle size={16} /><span>This browser reports under 4 GB device memory. Local speech or future generative models may be slow or fail to load; the download size is not the memory required for inference.</span></div>}
         {error && <div className="error-banner model-error" role="alert"><AlertTriangle size={16} /><span>{error}</span><button aria-label="Dismiss model error" onClick={() => setError("")}><X size={14} /></button></div>}
 
         <div className="model-list">
@@ -146,6 +146,12 @@ export default function ModelManager({ onClose }: ModelManagerProps) {
               {installed[model.id] && <button className="model-action-secondary model-delete" onClick={() => void remove(model.id)} disabled={busyId !== null}><Trash2 size={14} /> Delete files</button>}
             </div>
           </article>)}
+
+          <article className="model-card model-unavailable">
+            <div className="model-card-heading"><span className="model-symbol">RL</span><div><h3>ReasonLite 0.6B</h3><span>AMD open-source reasoning model</span></div><span className="model-state model-unavailable-state">Browser conversion required</span></div>
+            <p>The public ReasonLite repository provides Safetensors and GGUF weights, but no browser-ready ONNX/Transformers.js release is published. GGUF also needs a compatible WebAssembly/WebGPU llama runtime. This app does not pretend the model is installed or run it remotely.</p>
+            <div className="model-unavailable-note"><AlertTriangle size={14} /><span>For a future browser build, convert and quantize ReasonLite into redistributable ONNX or integrate a compatible GGUF runtime. Until then, the built-in offline travel guide remains active.</span></div>
+          </article>
 
           <article className="model-card model-unavailable">
             <div className="model-card-heading"><span className="model-symbol">अ↔A</span><div><h3>IndicTrans2 Distilled 200M</h3><span>On-demand regional translation</span></div><span className="model-state model-unavailable-state">Unavailable</span></div>

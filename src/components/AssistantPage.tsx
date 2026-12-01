@@ -414,7 +414,7 @@ export default function AssistantPage({ onHome, onSignIn, onSignOut, accountEmai
                 {messages.map((message) => <article className={`chat-message ${message.role === "user" ? "user-message" : ""}`} key={message.id}>
                   {message.role === "assistant" && <div className="assistant-avatar"><Brand compact /></div>}
                   <div className={`message-bubble ${message.role === "assistant" ? "assistant-bubble" : "user-bubble"}`}>
-                    {message.role === "assistant" && <div className="message-author">Ramayaatri <span>·</span> {message.source === "local-model" ? "On-device Qwen" : message.source === "offline-guide" ? "Offline travel guide · sample" : message.demo ? "Demo response" : "Travel companion"}</div>}
+                    {message.role === "assistant" && <div className="message-author">Ramayaatri <span>·</span> {message.source === "offline-guide" ? "Offline travel guide · sample" : message.demo ? "Demo response" : "Travel companion"}</div>}
                     <p>{message.text}</p>
                     <div className="message-footer">{message.role === "assistant" && <button className={`playback-button ${speakingId === message.id ? "is-playing" : ""}`} onClick={() => playMessage(message)} aria-label={speakingId === message.id ? "Stop playback" : "Read response aloud"}>{speakingId === message.id ? <Pause size={13} /> : <Volume2 size={14} />}{speakingId === message.id ? "Playing" : "Listen"}</button>}<span>{new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" }).format(message.createdAt)}</span></div>
                   </div>
